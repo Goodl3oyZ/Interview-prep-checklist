@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interview Prep – Phanudet</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --card: #212435;
+    --border: #2e3250;
+    --accent: #6c63ff;
+    --accent2: #00c9a7;
+    --accent3: #ff6584;
+    --accent4: #ffd166;
+    --text: #e4e6f0;
+    --muted: #8b8fa8;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+  header {
+    background: linear-gradient(135deg, #1a1d27 0%, #161929 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 32px 20px;
+  }
+  header h1 { font-size: 1.6rem; font-weight: 700; color: #fff; }
+  header p { color: var(--muted); margin-top: 6px; font-size: 0.9rem; }
+
+  .progress-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .prog-label { font-size: 0.82rem; color: var(--muted); }
+  .prog-track { flex: 1; min-width: 120px; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 99px; transition: width .4s; }
+  .prog-count { font-size: 0.82rem; color: var(--accent2); font-weight: 600; white-space: nowrap; }
+
+  .layout { display: flex; min-height: calc(100vh - 120px); }
+
+  nav {
+    width: 230px; min-width: 230px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 16px 0;
+    position: sticky; top: 0; height: calc(100vh - 120px); overflow-y: auto;
+  }
+  nav h3 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 8px 20px 4px; }
+  nav button {
+    width: 100%; text-align: left; background: none; border: none; cursor: pointer;
+    padding: 9px 20px; font-size: 0.88rem; color: var(--muted); display: flex; align-items: center; gap: 8px;
+    transition: all .15s; border-left: 3px solid transparent;
+  }
+  nav button:hover { color: var(--text); background: rgba(108,99,255,.07); }
+  nav button.active { color: var(--accent); border-left-color: var(--accent); background: rgba(108,99,255,.1); font-weight: 600; }
+  nav .cat-icon { font-size: 1rem; }
+
+  main { flex: 1; padding: 28px 32px; overflow-y: auto; max-width: 900px; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .section-title {
+    font-size: 1.3rem; font-weight: 700; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-desc { color: var(--muted); font-size: 0.88rem; margin-bottom: 24px; }
+
+  .topic-group { margin-bottom: 28px; }
+  .topic-group h3 {
+    font-size: 0.78rem; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--muted); margin-bottom: 12px; padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .item:hover { border-color: var(--accent); }
+  .item.done { border-color: var(--accent2); }
+  .item.done .item-header { background: rgba(0,201,167,.05); }
+
+  .item-header {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px 16px; cursor: pointer; user-select: none;
+  }
+  .check-box {
+    width: 20px; height: 20px; min-width: 20px;
+    border: 2px solid var(--border); border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; cursor: pointer; transition: all .2s; margin-top: 1px;
+  }
+  .done .check-box { background: var(--accent2); border-color: var(--accent2); color: #000; }
+
+  .item-info { flex: 1; }
+  .item-title { font-size: 0.93rem; font-weight: 600; color: var(--text); }
+  .item-tags { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .tag {
+    font-size: 0.7rem; padding: 2px 8px; border-radius: 99px; font-weight: 500;
+    background: rgba(108,99,255,.15); color: var(--accent);
+  }
+  .tag.hard { background: rgba(255,101,132,.15); color: var(--accent3); }
+  .tag.med { background: rgba(255,209,102,.15); color: var(--accent4); }
+  .tag.easy { background: rgba(0,201,167,.15); color: var(--accent2); }
+
+  .chevron { margin-left: auto; color: var(--muted); font-size: 0.8rem; transition: transform .2s; }
+  .item.open .chevron { transform: rotate(180deg); }
+
+  .item-body { display: none; padding: 0 16px 16px 48px; }
+  .item.open .item-body { display: block; }
+
+  .item-body ul { list-style: none; }
+  .item-body ul li {
+    padding: 5px 0; font-size: 0.87rem; color: #c5c8d8;
+    border-bottom: 1px dashed rgba(255,255,255,.05);
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .item-body ul li:last-child { border-bottom: none; }
+  .item-body ul li::before { content: '▸'; color: var(--accent); font-size: 0.75rem; margin-top: 2px; flex-shrink: 0; }
+
+  .tip-box {
+    margin-top: 12px; padding: 10px 14px;
+    background: rgba(108,99,255,.08); border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0; font-size: 0.82rem; color: var(--muted);
+  }
+  .tip-box strong { color: var(--accent); }
+
+  .q-box {
+    margin-top: 10px; padding: 10px 14px;
+    background: rgba(255,209,102,.06); border-left: 3px solid var(--accent4);
+    border-radius: 0 8px 8px 0; font-size: 0.82rem; color: #ccc;
+  }
+  .q-box strong { color: var(--accent4); }
+
+  @media (max-width: 680px) {
+    nav { width: 52px; min-width: 52px; }
+    nav h3, nav button span { display: none; }
+    nav button { justify-content: center; padding: 12px; }
+    nav .cat-icon { font-size: 1.2rem; }
+    main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎯 Technical Interview Prep — Phanudet</h1>
+  <p>เลือกหัวข้อจากเมนูซ้าย → อ่าน → กาถูกเมื่อพร้อมแล้ว ✔</p>
+</header>
+
+<div class="progress-bar">
+  <span class="prog-label">ความคืบหน้า</span>
+  <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  <span class="prog-count" id="progText">0 / 0 เสร็จ</span>
+</div>
+
+<div class="layout">
+<nav id="nav">
+  <h3>หมวดหมู่</h3>
+  <button class="active" onclick="show('ds','this')" ><span class="cat-icon">🧮</span><span>Data Structures & Algo</span></button>
+  <button onclick="show('lang','this')"><span class="cat-icon">💻</span><span>Programming & Syntax</span></button>
+  <button onclick="show('net','this')"><span class="cat-icon">🌐</span><span>Networking</span></button>
+  <button onclick="show('db','this')"><span class="cat-icon">🗄️</span><span>Database & SQL</span></button>
+  <button onclick="show('web','this')"><span class="cat-icon">⚛️</span><span>Web / Full-Stack</span></button>
+  <button onclick="show('os','this')"><span class="cat-icon">🐧</span><span>OS & Linux</span></button>
+  <button onclick="show('sec','this')"><span class="cat-icon">🔐</span><span>Cybersecurity</span></button>
+  <button onclick="show('ml','this')"><span class="cat-icon">🤖</span><span>AI / ML</span></button>
+  <button onclick="show('sys','this')"><span class="cat-icon">🏗️</span><span>System Design</span></button>
+  <button onclick="show('beh','this')"><span class="cat-icon">🗣️</span><span>Behavioral / HR</span></button>
+</nav>
+
+<main>
+
+<!-- ===== DATA STRUCTURES ===== -->
+<div class="section active" id="sec-ds">
+  <div class="section-title">🧮 Data Structures & Algorithms</div>
+  <div class="section-desc">พื้นฐานที่ถามทุก interview ไม่ว่าจะ swe, backend, cybersec ก็ตาม</div>
+
+  <div class="topic-group">
+    <h3>📦 Linear Structures</h3>
+    <!-- Array -->
+    <div class="item" id="i1">
+      <div class="item-header" onclick="toggle('i1')">
+        <div class="check-box" onclick="check(event,'i1')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Array & Dynamic Array (ArrayList)</div>
+          <div class="item-tags"><span class="tag easy">Easy</span><span class="tag">Must Know</span></div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Random access O(1), insert/delete O(n)</li>
+          <li>Static vs dynamic array (capacity doubling)</li>
+          <li>Two-pointer technique (pair sum, palindrome)</li>
+          <li>Sliding window (max subarray, longest substring)</li>
+          <li>Prefix sum array</li>
+          <li>Kadane's Algorithm (max subarray sum)</li>
+        </ul>
+        <div class="q-box"><strong>คำถามตัวอย่าง:</strong> "หา subarray ที่มี sum มากที่สุด", "reverse array in-place", "rotate array k steps"</div>
+      </div>
+    </div>
+    <!-- Linked List -->
+    <div class="item" id="i2">
+      <div class="item-header" onclick="toggle('i2')">
+        <div class="check-box" onclick="check(event,'i2')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Linked List (Singly, Doubly, Circular)</div>
+          <div class="item-tags"><span class="tag med">Medium</span><span class="tag">Must Know</span></div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Node structure, head/tail pointer</li>
+          <li>Insert/delete O(1) if have pointer, search O(n)</li>
+          <li>Reverse a linked list (iterative & recursive)</li>
+          <li>Detect cycle – Floyd's Tortoise & Hare</li>
+          <li>Find middle node – slow/fast pointer</li>
+          <li>Merge two sorted linked lists</li>
+        </ul>
+        <div class="q-box"><strong>คำถามตัวอย่าง:</strong> "ตรวจ cycle ใน linked list ยังไง?", "reverse k nodes at a time"</div>
+      </div>
+    </div>
+    <!-- Stack & Queue -->
+    <div class="item" id="i3">
+      <div class="item-header" onclick="toggle('i3')">
+        <div class="check-box" onclick="check(event,'i3')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Stack & Queue (+ Deque, Priority Queue)</div>
+          <div class="item-tags"><span class="tag easy">Easy</span><span class="tag">Must Know</span></div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Stack: LIFO — push, pop, peek O(1)</li>
+          <li>Queue: FIFO — enqueue, dequeue O(1)</li>
+          <li>Use stack: balanced parentheses, undo/redo, DFS</li>
+          <li>Use queue: BFS, scheduling</li>
+          <li>Monotonic stack – next greater element</li>
+          <li>Priority Queue (min/max heap) — O(log n) insert/extract</li>
+        </ul>
+        <div class="q-box"><strong>คำถามตัวอย่าง:</strong> "implement stack using two queues", "valid parentheses"</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="topic-group">
+    <h3>🌳 Non-Linear Structures</h3>
+    <!-- Tree -->
+    <div class="item" id="i4">
+      <div class="item-header" onclick="toggle('i4')">
+        <div class="check-box" onclick="check(event,'i4')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Binary Tree & BST</div>
+          <div class="item-tags"><span class="tag med">Medium</span><span class="tag">Must Know</span></div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Traversal: Inorder, Preorder, Postorder, BFS (level-order)</li>
+          <li>BST: insert, search, delete — avg O(log n)</li>
+          <li>Height, depth, diameter of tree</li>
+          <li>Check if balanced, valid BST</li>
+          <li>Lowest Common Ancestor (LCA)</li>
+          <li>AVL Tree / Red-Black Tree (รู้แนวคิดพอ)</li>
+        </ul>
+        <div class="q-box"><strong>คำถามตัวอย่าง:</strong> "invert binary tree", "max depth", "serialize/deserialize tree"</div>
+      </div>
+    </div>
+    <!-- Graph -->
+    <div class="item" id="i5">
+      <div class="item-header" onclick="toggle('i5')">
+        <div class="check-box" onclick="check(event,'i5')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Graph (BFS, DFS, Shortest Path)</div>
+          <div class="item-tags"><span class="tag hard">Hard</span><span class="tag">Important</span></div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Representation: adjacency list vs matrix</li>
+          <li>BFS — shortest path (unweighted), level traversal</li>
+          <li>DFS — cycle detection, topological sort, connected components</li>
+          <li>Dijkstra's Algorithm — weighted shortest path O((V+E) log V)</li>
+          <li>Union-Find (Disjoint Set) — cycle detection, Kruskal MST</li>
+          <li>Topological Sort (Kahn's BFS, DFS)</li>
+        </ul>
+        <div class="q-box"><strong>คำถามตัวอย่าง:</strong> "number of islands", "course schedule (cycle in DAG)", "shortest path in grid"</div>
+      </div>
+    </div>
+    <!-- Hash -->
+    <div class="item" id="i6">
+      <div class="item-header" onclick="toggle('i6')">
+        <div class="check-box" onclick="check(event,'i6')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Hash Table & Hash Map</div>
+          <div class="item-tags"><span class="tag easy">Easy</span><span class="tag">Must Know</span></div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Average O(1) insert/search/delete</li>
+          <li>Collision handling: chaining vs open addressing</li>
+          <li>Load factor, rehashing</li>
+          <li>Two Sum pattern using HashMap</li>
+          <li>Frequency counting, grouping anagrams</li>
+        </ul>
+        <div class="q-box"><strong>คำถามตัวอย่าง:</strong> "two sum", "group anagrams", "longest consecutive sequence"</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="topic-group">
+    <h3>⚡ Algorithms</h3>
+    <div class="item" id="i7">
+      <div class="item-header" onclick="toggle('i7')">
+        <div class="check-box" onclick="check(event,'i7')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Sorting Algorithms</div>
+          <div class="item-tags"><span class="tag med">Medium</span><span class="tag">Must Know</span></div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Bubble, Selection, Insertion — O(n²) ทำไมใช้เมื่อไหร่</li>
+          <li>Merge Sort — O(n log n), stable, divide & conquer</li>
+          <li>Quick Sort — O(n log n) avg, O(n²) worst, in-place</li>
+          <li>Heap Sort — O(n log n), in-place</li>
+          <li>Counting Sort / Radix Sort — O(n+k) สำหรับ integer range เล็ก</li>
+          <li>Stability คืออะไร ทำไมสำคัญ</li>
+        </ul>
+        <div class="tip-box"><strong>💡 Tip:</strong> ต้องบอกได้ว่าแต่ละ algorithm เหมาะกับ case ไหน ไม่ใช่แค่ท่อง complexity</div>
+      </div>
+    </div>
+    <div class="item" id="i8">
+      <div class="item-header" onclick="toggle('i8')">
+        <div class="check-box" onclick="check(event,'i8')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Dynamic Programming (DP)</div>
+          <div class="item-tags"><span class="tag hard">Hard</span><span class="tag">Important</span></div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Memoization (top-down) vs Tabulation (bottom-up)</li>
+          <li>Fibonacci, Climbing Stairs — เริ่มต้น</li>
+          <li>0/1 Knapsack, Unbounded Knapsack</li>
+          <li>Longest Common Subsequence (LCS)</li>
+          <li>Longest Increasing Subsequence (LIS)</li>
+          <li>Coin Change, House Robber, Edit Distance</li>
+        </ul>
+        <div class="q-box"><strong>คำถามตัวอย่าง:</strong> "coin change", "longest palindromic substring", "word break"</div>
+      </div>
+    </div>
+    <div class="item" id="i9">
+      <div class="item-header" onclick="toggle('i9')">
+        <div class="check-box" onclick="check(event,'i9')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Big-O Notation & Complexity Analysis</div>
+          <div class="item-tags"><span class="tag easy">Easy</span><span class="tag">Must Know</span></div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Time complexity: O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ)</li>
+          <li>Space complexity — stack space for recursion</li>
+          <li>Best / Average / Worst case</li>
+          <li>Amortized analysis (dynamic array doubling)</li>
+          <li>วิเคราะห์ nested loop, recursive call</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PROGRAMMING ===== -->
+<div class="section" id="sec-lang">
+  <div class="section-title">💻 Programming Languages & Syntax</div>
+  <div class="section-desc">เน้น TypeScript (ทำงานได้เลย) + Python (ML/scripting) + C++ (algo) ตามใน resume</div>
+
+  <div class="topic-group">
+    <h3>TypeScript / JavaScript</h3>
+    <div class="item" id="l1">
+      <div class="item-header" onclick="toggle('l1')">
+        <div class="check-box" onclick="check(event,'l1')">✓</div>
+        <div class="item-info">
+          <div class="item-title">TS Core Concepts</div>
+          <div class="item-tags"><span class="tag med">Medium</span><span class="tag">Must Know</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Types: string, number, boolean, null, undefined, any, unknown, never, void</li>
+          <li>Type vs Interface — ต่างกันยังไง เมื่อไหร่ใช้อะไร</li>
+          <li>Generics <T>, Generic Constraints extends</li>
+          <li>Union | , Intersection &, Optional ?, Non-null assertion !</li>
+          <li>Enums, Tuples, Readonly, Partial, Required, Pick, Omit</li>
+          <li>Type narrowing: typeof, instanceof, in operator, type predicates</li>
+          <li>Declaration merging, Module augmentation</li>
+        </ul>
+        <div class="q-box"><strong>คำถามตัวอย่าง:</strong> "Type กับ Interface ต่างกันยังไง?", "Generics ใช้เมื่อไหร่?"</div>
+      </div>
+    </div>
+    <div class="item" id="l2">
+      <div class="item-header" onclick="toggle('l2')">
+        <div class="check-box" onclick="check(event,'l2')">✓</div>
+        <div class="item-info">
+          <div class="item-title">JS Async, Event Loop, Closures</div>
+          <div class="item-tags"><span class="tag med">Medium</span><span class="tag">Must Know</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Event Loop: Call Stack, Callback Queue, Microtask Queue</li>
+          <li>Promise states: pending, fulfilled, rejected</li>
+          <li>async/await, Promise.all, Promise.race, Promise.allSettled</li>
+          <li>Closure — function remembers its lexical scope</li>
+          <li>Hoisting (var vs let/const), Temporal Dead Zone</li>
+          <li>this keyword — binding rules (implicit, explicit, new, arrow)</li>
+          <li>Prototype chain, class syntax vs prototype</li>
+          <li>Debounce vs Throttle</li>
+        </ul>
+        <div class="q-box"><strong>คำถามตัวอย่าง:</strong> "อธิบาย Event Loop", "Promise.all vs Promise.allSettled ต่างกันยังไง?"</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="topic-group">
+    <h3>Python</h3>
+    <div class="item" id="l3">
+      <div class="item-header" onclick="toggle('l3')">
+        <div class="check-box" onclick="check(event,'l3')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Python Essentials</div>
+          <div class="item-tags"><span class="tag easy">Easy</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>List, Tuple, Dict, Set comprehensions</li>
+          <li>Generators, yield, lazy evaluation</li>
+          <li>Decorators — @staticmethod, @classmethod, custom decorator</li>
+          <li>*args, **kwargs</li>
+          <li>GIL — Global Interpreter Lock คืออะไร ทำไมสำคัญ</li>
+          <li>Pass by reference vs value (mutable vs immutable)</li>
+          <li>Context manager (with, __enter__/__exit__)</li>
+          <li>Common: collections.defaultdict, Counter, deque, heapq</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="topic-group">
+    <h3>C++ (Algorithms / Competitive)</h3>
+    <div class="item" id="l4">
+      <div class="item-header" onclick="toggle('l4')">
+        <div class="check-box" onclick="check(event,'l4')">✓</div>
+        <div class="item-info">
+          <div class="item-title">C++ Core Concepts</div>
+          <div class="item-tags"><span class="tag med">Medium</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Pointers vs References — ต่างกันยังไง</li>
+          <li>Stack vs Heap memory, new/delete, memory leak</li>
+          <li>Smart pointers: unique_ptr, shared_ptr, weak_ptr</li>
+          <li>RAII (Resource Acquisition Is Initialization)</li>
+          <li>Templates (function & class)</li>
+          <li>STL: vector, map, unordered_map, set, queue, priority_queue, stack</li>
+          <li>Copy constructor, Move semantics, Rule of 3/5</li>
+          <li>Virtual functions, vtable, polymorphism</li>
+        </ul>
+        <div class="q-box"><strong>คำถามตัวอย่าง:</strong> "stack กับ heap ต่างกันยังไง?", "memory leak เกิดขึ้นยังไง?"</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="topic-group">
+    <h3>OOP & Design Concepts</h3>
+    <div class="item" id="l5">
+      <div class="item-header" onclick="toggle('l5')">
+        <div class="check-box" onclick="check(event,'l5')">✓</div>
+        <div class="item-info">
+          <div class="item-title">OOP Principles & Design Patterns</div>
+          <div class="item-tags"><span class="tag med">Medium</span><span class="tag">Must Know</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>4 หลัก: Encapsulation, Abstraction, Inheritance, Polymorphism</li>
+          <li>SOLID Principles — ทุกข้ออธิบายได้พร้อมตัวอย่าง</li>
+          <li>Design Patterns: Singleton, Factory, Observer, Strategy, Repository</li>
+          <li>Composition over Inheritance</li>
+          <li>Dependency Injection — ทำไมดีกว่า hardcode</li>
+          <li>Interface vs Abstract Class</li>
+        </ul>
+        <div class="tip-box"><strong>💡 Tip:</strong> เตรียม code example เล็กๆ สำหรับ Singleton และ Observer ไว้ในหัวเลย</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NETWORKING ===== -->
+<div class="section" id="sec-net">
+  <div class="section-title">🌐 Networking</div>
+  <div class="section-desc">จำเป็นมากสำหรับ Full-Stack และ Cybersecurity</div>
+
+  <div class="topic-group">
+    <h3>OSI & TCP/IP Model</h3>
+    <div class="item" id="n1">
+      <div class="item-header" onclick="toggle('n1')">
+        <div class="check-box" onclick="check(event,'n1')">✓</div>
+        <div class="item-info">
+          <div class="item-title">OSI 7 Layers — อธิบายได้ทุก layer</div>
+          <div class="item-tags"><span class="tag easy">Easy</span><span class="tag">Must Know</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>L7 Application — HTTP, FTP, DNS, SMTP</li>
+          <li>L6 Presentation — Encryption, encoding (SSL/TLS)</li>
+          <li>L5 Session — Session management</li>
+          <li>L4 Transport — TCP (reliable), UDP (fast) + Port numbers</li>
+          <li>L3 Network — IP addressing, routing, ICMP</li>
+          <li>L2 Data Link — MAC address, Ethernet, ARP, Switches</li>
+          <li>L1 Physical — cables, signals, hubs</li>
+          <li>TCP/IP Model มี 4 layer: Application, Transport, Internet, Network Access</li>
+        </ul>
+        <div class="q-box"><strong>คำถามตัวอย่าง:</strong> "เมื่อพิมพ์ URL แล้วกด Enter เกิดอะไรขึ้น?" (ตอบได้ทุก layer!)</div>
+      </div>
+    </div>
+    <div class="item" id="n2">
+      <div class="item-header" onclick="toggle('n2')">
+        <div class="check-box" onclick="check(event,'n2')">✓</div>
+        <div class="item-info">
+          <div class="item-title">TCP vs UDP</div>
+          <div class="item-tags"><span class="tag easy">Easy</span><span class="tag">Must Know</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>TCP: Connection-oriented, 3-way handshake (SYN, SYN-ACK, ACK)</li>
+          <li>TCP: Reliable, ordered, error checking, flow control</li>
+          <li>TCP: 4-way termination (FIN, FIN-ACK, FIN, ACK)</li>
+          <li>UDP: Connectionless, no guarantee, fast, low overhead</li>
+          <li>UDP ใช้ใน: DNS, video streaming, VoIP, gaming, DHCP</li>
+          <li>TCP ใช้ใน: HTTP/S, SSH, FTP, Email</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="topic-group">
+    <h3>HTTP & Web Protocols</h3>
+    <div class="item" id="n3">
+      <div class="item-header" onclick="toggle('n3')">
+        <div class="check-box" onclick="check(event,'n3')">✓</div>
+        <div class="item-info">
+          <div class="item-title">HTTP/HTTPS, REST, Status Codes</div>
+          <div class="item-tags"><span class="tag easy">Easy</span><span class="tag">Must Know</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>HTTP Methods: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS</li>
+          <li>Status codes: 1xx(info), 2xx(success), 3xx(redirect), 4xx(client error), 5xx(server error)</li>
+          <li>Headers: Authorization, Content-Type, Cache-Control, CORS headers</li>
+          <li>HTTP/1.1 vs HTTP/2 vs HTTP/3 — multiplexing, header compression</li>
+          <li>REST principles: Stateless, Uniform Interface, Resource-based URLs</li>
+          <li>RESTful vs GraphQL — trade-offs</li>
+          <li>Cookies vs Session vs JWT — ต่างกันยังไง ใช้เมื่อไหร่</li>
+        </ul>
+        <div class="q-box"><strong>คำถามตัวอย่าง:</strong> "PUT กับ PATCH ต่างกันยังไง?", "อธิบาย CORS"</div>
+      </div>
+    </div>
+    <div class="item" id="n4">
+      <div class="item-header" onclick="toggle('n4')">
+        <div class="check-box" onclick="check(event,'n4')">✓</div>
+        <div class="item-info">
+          <div class="item-title">DNS, IP, Subnetting</div>
+          <div class="item-tags"><span class="tag med">Medium</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>DNS resolution process: stub → recursive → root → TLD → authoritative</li>
+          <li>Record types: A, AAAA, CNAME, MX, TXT, NS</li>
+          <li>IPv4 vs IPv6 — ขนาด, notation</li>
+          <li>CIDR notation: /24 = 256 IPs, /16 = 65536 IPs</li>
+          <li>Private IP ranges: 10.x.x.x, 172.16-31.x.x, 192.168.x.x</li>
+          <li>NAT — ทำไมถึงต้องใช้</li>
+          <li>DHCP — dynamic IP assignment process</li>
+        </ul>
+      </div>
+    </div>
+    <div class="item" id="n5">
+      <div class="item-header" onclick="toggle('n5')">
+        <div class="check-box" onclick="check(event,'n5')">✓</div>
+        <div class="item-info">
+          <div class="item-title">TLS/SSL, HTTPS Handshake</div>
+          <div class="item-tags"><span class="tag med">Medium</span><span class="tag">Cybersec</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>TLS handshake steps: ClientHello → ServerHello → Certificate → Key Exchange → Finished</li>
+          <li>Symmetric vs Asymmetric encryption ใน TLS</li>
+          <li>Certificate Authority (CA), chain of trust</li>
+          <li>TLS 1.2 vs TLS 1.3 ต่างกันยังไง</li>
+          <li>HTTPS = HTTP + TLS (ไม่ใช่ SSL แล้ว)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DATABASE ===== -->
+<div class="section" id="sec-db">
+  <div class="section-title">🗄️ Database & SQL</div>
+  <div class="section-desc">ใน resume ใช้ PostgreSQL, SQLite, Redis — เตรียมให้ครบ</div>
+
+  <div class="topic-group">
+    <h3>SQL Fundamentals</h3>
+    <div class="item" id="d1">
+      <div class="item-header" onclick="toggle('d1')">
+        <div class="check-box" onclick="check(event,'d1')">✓</div>
+        <div class="item-info">
+          <div class="item-title">SQL Queries & Joins</div>
+          <div class="item-tags"><span class="tag easy">Easy</span><span class="tag">Must Know</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>SELECT, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT</li>
+          <li>INNER JOIN, LEFT JOIN, RIGHT JOIN, FULL OUTER JOIN, CROSS JOIN</li>
+          <li>Subquery vs JOIN — performance difference</li>
+          <li>Aggregate: COUNT, SUM, AVG, MIN, MAX</li>
+          <li>Window functions: ROW_NUMBER(), RANK(), DENSE_RANK(), LAG(), LEAD()</li>
+          <li>CTE (WITH clause) — ทำไมดีกว่า subquery ใน many cases</li>
+          <li>DISTINCT, UNION, UNION ALL, INTERSECT, EXCEPT</li>
+        </ul>
+        <div class="q-box"><strong>คำถามตัวอย่าง:</strong> "หา top 3 สินค้าขายดีที่สุดแต่ละ category", "employees ที่เงินเดือนสูงกว่า average ของ department ตัวเอง"</div>
+      </div>
+    </div>
+    <div class="item" id="d2">
+      <div class="item-header" onclick="toggle('d2')">
+        <div class="check-box" onclick="check(event,'d2')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Indexing, Transactions, ACID</div>
+          <div class="item-tags"><span class="tag med">Medium</span><span class="tag">Must Know</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Index: B-tree index, composite index, covering index</li>
+          <li>เมื่อไหร่ควร/ไม่ควรสร้าง index</li>
+          <li>EXPLAIN / EXPLAIN ANALYZE — อ่าน query plan</li>
+          <li>ACID: Atomicity, Consistency, Isolation, Durability</li>
+          <li>Isolation Levels: Read Uncommitted, Read Committed, Repeatable Read, Serializable</li>
+          <li>Problems: Dirty Read, Non-Repeatable Read, Phantom Read</li>
+          <li>Deadlock — เกิดยังไง ป้องกันยังไง</li>
+        </ul>
+      </div>
+    </div>
+    <div class="item" id="d3">
+      <div class="item-header" onclick="toggle('d3')">
+        <div class="check-box" onclick="check(event,'d3')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Database Design & Normalization</div>
+          <div class="item-tags"><span class="tag med">Medium</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>1NF, 2NF, 3NF, BCNF — อธิบายได้พร้อมตัวอย่าง</li>
+          <li>Denormalization — เมื่อไหร่ทำ trade-off ได้</li>
+          <li>ER Diagram, Foreign Keys, Constraints</li>
+          <li>One-to-Many, Many-to-Many (junction table)</li>
+          <li>Partitioning vs Sharding vs Replication</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="topic-group">
+    <h3>NoSQL & Redis</h3>
+    <div class="item" id="d4">
+      <div class="item-header" onclick="toggle('d4')">
+        <div class="check-box" onclick="check(event,'d4')">✓</div>
+        <div class="item-info">
+          <div class="item-title">SQL vs NoSQL & Redis Use Cases</div>
+          <div class="item-tags"><span class="tag easy">Easy</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>SQL: structured, ACID, relations — เมื่อไหร่ใช้</li>
+          <li>NoSQL types: Document (MongoDB), Key-Value (Redis), Column (Cassandra), Graph (Neo4j)</li>
+          <li>CAP Theorem: Consistency, Availability, Partition Tolerance — เลือกได้แค่ 2</li>
+          <li>Redis: in-memory key-value store, ใช้ทำ cache, session, rate limiting, pub/sub</li>
+          <li>Redis data types: String, Hash, List, Set, Sorted Set</li>
+          <li>TTL (Time-To-Live) in Redis</li>
+          <li>Cache strategies: Cache-Aside, Write-Through, Write-Behind</li>
+        </ul>
+        <div class="q-box"><strong>คำถามตัวอย่าง:</strong> "ทำไมถึงเลือก Redis สำหรับ session store?", "อธิบาย CAP theorem"</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== WEB ===== -->
+<div class="section" id="sec-web">
+  <div class="section-title">⚛️ Web / Full-Stack Development</div>
+  <div class="section-desc">ตาม resume: Next.js, React, Node.js, Express</div>
+
+  <div class="topic-group">
+    <h3>React & Next.js</h3>
+    <div class="item" id="w1">
+      <div class="item-header" onclick="toggle('w1')">
+        <div class="check-box" onclick="check(event,'w1')">✓</div>
+        <div class="item-info">
+          <div class="item-title">React Core Concepts</div>
+          <div class="item-tags"><span class="tag easy">Easy</span><span class="tag">Must Know</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Virtual DOM — ทำงานยังไง, reconciliation</li>
+          <li>Component lifecycle (class) vs Hooks (functional)</li>
+          <li>useState, useEffect, useContext, useRef, useMemo, useCallback</li>
+          <li>useEffect dependency array — common mistakes</li>
+          <li>React.memo, useMemo, useCallback — ต่างกันยังไง เมื่อไหร่ใช้</li>
+          <li>Context API vs Redux vs Zustand</li>
+          <li>Controlled vs Uncontrolled components</li>
+          <li>Error boundaries</li>
+        </ul>
+        <div class="q-box"><strong>คำถามตัวอย่าง:</strong> "useMemo กับ useCallback ต่างกันยังไง?", "อธิบาย React reconciliation"</div>
+      </div>
+    </div>
+    <div class="item" id="w2">
+      <div class="item-header" onclick="toggle('w2')">
+        <div class="check-box" onclick="check(event,'w2')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Next.js — SSR, SSG, ISR, App Router</div>
+          <div class="item-tags"><span class="tag med">Medium</span><span class="tag">Must Know</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>CSR vs SSR vs SSG vs ISR — ต่างกันยังไง เมื่อไหร่ใช้อะไร</li>
+          <li>App Router vs Pages Router</li>
+          <li>Server Components vs Client Components</li>
+          <li>Route Handlers (API routes)</li>
+          <li>Middleware in Next.js</li>
+          <li>Image optimization, Font optimization</li>
+          <li>Data fetching: fetch with cache options (force-cache, no-store, revalidate)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="topic-group">
+    <h3>Backend — Node.js & Express</h3>
+    <div class="item" id="w3">
+      <div class="item-header" onclick="toggle('w3')">
+        <div class="check-box" onclick="check(event,'w3')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Node.js Architecture & Express</div>
+          <div class="item-tags"><span class="tag med">Medium</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Node.js: Single-threaded, non-blocking I/O, Event Loop</li>
+          <li>libuv — thread pool for I/O ops</li>
+          <li>Streams, Buffers</li>
+          <li>Express middleware pipeline — order matters</li>
+          <li>Error handling middleware (4 params)</li>
+          <li>Rate limiting, CORS setup</li>
+          <li>Authentication: JWT, session-based, OAuth2</li>
+          <li>Input validation, sanitization</li>
+        </ul>
+      </div>
+    </div>
+    <div class="item" id="w4">
+      <div class="item-header" onclick="toggle('w4')">
+        <div class="check-box" onclick="check(event,'w4')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Authentication & Authorization</div>
+          <div class="item-tags"><span class="tag med">Medium</span><span class="tag">Must Know</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>JWT structure: Header.Payload.Signature</li>
+          <li>Access token vs Refresh token strategy</li>
+          <li>Session-based auth vs Token-based auth</li>
+          <li>OAuth 2.0 flows: Authorization Code, Client Credentials, Implicit, PKCE</li>
+          <li>RBAC (Role-Based Access Control)</li>
+          <li>Hashing passwords: bcrypt, Argon2 — ทำไมไม่ใช้ MD5/SHA1</li>
+          <li>CSRF, XSS protection</li>
+        </ul>
+        <div class="q-box"><strong>คำถามตัวอย่าง:</strong> "JWT ถูก tamper ได้ไหม?", "OAuth กับ OpenID Connect ต่างกันยังไง?"</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== OS & LINUX ===== -->
+<div class="section" id="sec-os">
+  <div class="section-title">🐧 OS & Linux</div>
+  <div class="section-desc">มี Cisco Linux Essential cert + ใช้ Kali Linux</div>
+
+  <div class="topic-group">
+    <h3>OS Fundamentals</h3>
+    <div class="item" id="o1">
+      <div class="item-header" onclick="toggle('o1')">
+        <div class="check-box" onclick="check(event,'o1')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Process, Thread, Concurrency</div>
+          <div class="item-tags"><span class="tag med">Medium</span><span class="tag">Must Know</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Process vs Thread — memory space, overhead</li>
+          <li>Context switching</li>
+          <li>CPU scheduling: FCFS, SJF, Round Robin, Priority</li>
+          <li>Deadlock — 4 conditions: Mutual Exclusion, Hold & Wait, No Preemption, Circular Wait</li>
+          <li>Race condition, Critical section</li>
+          <li>Mutex vs Semaphore — ต่างกันยังไง</li>
+          <li>IPC: Pipes, Shared Memory, Message Queues, Sockets</li>
+        </ul>
+      </div>
+    </div>
+    <div class="item" id="o2">
+      <div class="item-header" onclick="toggle('o2')">
+        <div class="check-box" onclick="check(event,'o2')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Memory Management</div>
+          <div class="item-tags"><span class="tag med">Medium</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Virtual Memory, Paging, Page Table</li>
+          <li>Page Fault, Thrashing</li>
+          <li>Stack vs Heap segment</li>
+          <li>Garbage Collection (mark-and-sweep, reference counting)</li>
+          <li>Memory-mapped files</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="topic-group">
+    <h3>Linux Commands & Scripting</h3>
+    <div class="item" id="o3">
+      <div class="item-header" onclick="toggle('o3')">
+        <div class="check-box" onclick="check(event,'o3')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Essential Linux Commands</div>
+          <div class="item-tags"><span class="tag easy">Easy</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>File system: ls, cd, pwd, mkdir, rm, cp, mv, find, locate</li>
+          <li>Text: cat, less, head, tail, grep, awk, sed, cut, sort, uniq, wc</li>
+          <li>Process: ps, top, htop, kill, killall, nice, nohup, &</li>
+          <li>Network: ifconfig, ip, ping, traceroute, netstat, ss, curl, wget, nmap</li>
+          <li>Permissions: chmod (rwx, octal), chown, chgrp, umask</li>
+          <li>Disk: df, du, lsblk, fdisk, mount</li>
+          <li>Scripting: bash if/for/while, functions, $?, $#, $@, pipes |, redirect >, >></li>
+          <li>cron jobs, systemctl, journalctl</li>
+        </ul>
+        <div class="q-box"><strong>คำถามตัวอย่าง:</strong> "หา process ที่ใช้ port 3000 แล้ว kill มัน", "นับจำนวน line ใน file"</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CYBERSECURITY ===== -->
+<div class="section" id="sec-sec">
+  <div class="section-title">🔐 Cybersecurity</div>
+  <div class="section-desc">มี Cisco Cybersecurity cert + ใช้ Kali Linux, Burp Suite — เน้นจุดนี้</div>
+
+  <div class="topic-group">
+    <h3>Attack Types & Vulnerabilities</h3>
+    <div class="item" id="s1">
+      <div class="item-header" onclick="toggle('s1')">
+        <div class="check-box" onclick="check(event,'s1')">✓</div>
+        <div class="item-info">
+          <div class="item-title">OWASP Top 10</div>
+          <div class="item-tags"><span class="tag med">Medium</span><span class="tag">Must Know</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>A01: Broken Access Control</li>
+          <li>A02: Cryptographic Failures</li>
+          <li>A03: Injection (SQL, Command, LDAP)</li>
+          <li>A04: Insecure Design</li>
+          <li>A05: Security Misconfiguration</li>
+          <li>A06: Vulnerable & Outdated Components</li>
+          <li>A07: Identification & Authentication Failures</li>
+          <li>A08: Software & Data Integrity Failures</li>
+          <li>A09: Security Logging & Monitoring Failures</li>
+          <li>A10: Server-Side Request Forgery (SSRF)</li>
+        </ul>
+        <div class="tip-box"><strong>💡 Tip:</strong> เตรียมอธิบายแต่ละข้อ + วิธีป้องกัน + ตัวอย่าง real-world ได้เลย</div>
+      </div>
+    </div>
+    <div class="item" id="s2">
+      <div class="item-header" onclick="toggle('s2')">
+        <div class="check-box" onclick="check(event,'s2')">✓</div>
+        <div class="item-info">
+          <div class="item-title">SQL Injection, XSS, CSRF — อธิบาย + ป้องกัน</div>
+          <div class="item-tags"><span class="tag med">Medium</span><span class="tag">Must Know</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>SQL Injection: types (classic, blind, time-based), prevention (parameterized queries, ORM)</li>
+          <li>XSS: Stored, Reflected, DOM-based — prevention (CSP, encoding, sanitize)</li>
+          <li>CSRF: attack flow, prevention (CSRF token, SameSite cookie, CORS)</li>
+          <li>IDOR (Insecure Direct Object Reference)</li>
+          <li>Path Traversal / Directory Traversal</li>
+          <li>Command Injection</li>
+          <li>Open Redirect</li>
+        </ul>
+        <div class="q-box"><strong>คำถามตัวอย่าง:</strong> "อธิบาย SQL injection พร้อมตัวอย่างและวิธีป้องกัน"</div>
+      </div>
+    </div>
+    <div class="item" id="s3">
+      <div class="item-header" onclick="toggle('s3')">
+        <div class="check-box" onclick="check(event,'s3')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Cryptography Fundamentals</div>
+          <div class="item-tags"><span class="tag med">Medium</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Symmetric encryption: AES — modes (CBC, GCM), key management</li>
+          <li>Asymmetric encryption: RSA, ECC — public/private key pair</li>
+          <li>Hashing: SHA-256, SHA-3 — one-way, collision resistance</li>
+          <li>Digital Signatures — integrity + non-repudiation</li>
+          <li>PKI (Public Key Infrastructure), Certificate chain</li>
+          <li>Salt + hashing passwords (bcrypt, Argon2)</li>
+          <li>Common mistakes: ECB mode, reusing nonce, MD5 for passwords</li>
+        </ul>
+      </div>
+    </div>
+    <div class="item" id="s4">
+      <div class="item-header" onclick="toggle('s4')">
+        <div class="check-box" onclick="check(event,'s4')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Network Security & Tools</div>
+          <div class="item-tags"><span class="tag med">Medium</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Firewall: stateless vs stateful, rules</li>
+          <li>IDS vs IPS — detection vs prevention</li>
+          <li>VPN — protocols: OpenVPN, WireGuard, IPSec</li>
+          <li>Nmap: host discovery, port scanning, OS detection (-sS, -sV, -O, -A)</li>
+          <li>Burp Suite: intercepting proxy, Repeater, Intruder, Scanner</li>
+          <li>Wireshark — ดัก packet, filter syntax</li>
+          <li>Metasploit basics — modules, payloads, meterpreter</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ML ===== -->
+<div class="section" id="sec-ml">
+  <div class="section-title">🤖 AI / Machine Learning</div>
+  <div class="section-desc">ใน resume: implement MLP from scratch, Genetic Algorithm, 10-fold cross-validation</div>
+
+  <div class="topic-group">
+    <h3>ML Fundamentals</h3>
+    <div class="item" id="m1">
+      <div class="item-header" onclick="toggle('m1')">
+        <div class="check-box" onclick="check(event,'m1')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Core ML Concepts</div>
+          <div class="item-tags"><span class="tag med">Medium</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Supervised vs Unsupervised vs Reinforcement Learning</li>
+          <li>Overfitting vs Underfitting — bias-variance tradeoff</li>
+          <li>Regularization: L1 (Lasso), L2 (Ridge), Dropout</li>
+          <li>Train/Validation/Test split — ทำไมต้องมี 3 sets</li>
+          <li>K-fold cross-validation — ทำไมดีกว่า single split</li>
+          <li>Evaluation metrics: Accuracy, Precision, Recall, F1, AUC-ROC</li>
+          <li>Confusion Matrix</li>
+        </ul>
+      </div>
+    </div>
+    <div class="item" id="m2">
+      <div class="item-header" onclick="toggle('m2')">
+        <div class="check-box" onclick="check(event,'m2')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Neural Network & MLP (จากที่ implement)</div>
+          <div class="item-tags"><span class="tag hard">Hard</span><span class="tag">Resume Item!</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Feedforward network — อธิบาย architecture ที่ build</li>
+          <li>Activation functions: Sigmoid, ReLU, Tanh, Softmax — ใช้เมื่อไหร่</li>
+          <li>Backpropagation — chain rule, gradient flow</li>
+          <li>Gradient Descent: Batch, SGD, Mini-batch</li>
+          <li>Optimizers: SGD, Adam, RMSprop</li>
+          <li>Weight initialization — ทำไมสำคัญ (Xavier, He)</li>
+          <li>Genetic Algorithm: selection, crossover, mutation — ใช้ optimize weights ยังไง</li>
+        </ul>
+        <div class="tip-box"><strong>💡 Tip:</strong> เตรียมเล่า project MLP from scratch ได้เลย: "ทำไม implement เอง", "challenge คืออะไร", "ผลลัพธ์ accuracy เท่าไหร่"</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SYSTEM DESIGN ===== -->
+<div class="section" id="sec-sys">
+  <div class="section-title">🏗️ System Design</div>
+  <div class="section-desc">สำคัญมากสำหรับ mid-level+ แต่ entry-level ก็ถามพื้นฐาน</div>
+
+  <div class="topic-group">
+    <h3>Core Concepts</h3>
+    <div class="item" id="sy1">
+      <div class="item-header" onclick="toggle('sy1')">
+        <div class="check-box" onclick="check(event,'sy1')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Scalability Fundamentals</div>
+          <div class="item-tags"><span class="tag med">Medium</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>Vertical Scaling vs Horizontal Scaling</li>
+          <li>Load Balancer — Round Robin, Least Connections, Consistent Hashing</li>
+          <li>Microservices vs Monolith — trade-offs</li>
+          <li>Message Queue: RabbitMQ, Kafka — async processing</li>
+          <li>CDN — static assets, edge caching</li>
+          <li>Rate Limiting — Token Bucket, Leaky Bucket</li>
+          <li>API Gateway pattern</li>
+        </ul>
+      </div>
+    </div>
+    <div class="item" id="sy2">
+      <div class="item-header" onclick="toggle('sy2')">
+        <div class="check-box" onclick="check(event,'sy2')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Design: URL Shortener / E-commerce System</div>
+          <div class="item-tags"><span class="tag hard">Hard</span><span class="tag">Resume Fit!</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>กำหนด requirements: functional & non-functional</li>
+          <li>Estimate traffic, storage, bandwidth</li>
+          <li>Design API endpoints</li>
+          <li>Database schema design</li>
+          <li>Caching strategy (Redis)</li>
+          <li>สำหรับ e-commerce: order flow, payment idempotency, inventory locking</li>
+          <li>Docker containerization strategy</li>
+        </ul>
+        <div class="tip-box"><strong>💡 Tip:</strong> เล่า e-commerce project ของตัวเองได้เลย — 10+ modules, architecture decisions, challenges ที่เจอ</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BEHAVIORAL ===== -->
+<div class="section" id="sec-beh">
+  <div class="section-title">🗣️ Behavioral / Soft Skills</div>
+  <div class="section-desc">เตรียม STAR format: Situation → Task → Action → Result</div>
+
+  <div class="topic-group">
+    <h3>คำถามที่มักถาม</h3>
+    <div class="item" id="b1">
+      <div class="item-header" onclick="toggle('b1')">
+        <div class="check-box" onclick="check(event,'b1')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Tell me about yourself / Introduce yourself</div>
+          <div class="item-tags"><span class="tag easy">Easy</span><span class="tag">Must Prepare</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>เปิดด้วย background สั้นๆ (Computer Engineering + focus area)</li>
+          <li>เล่า project ที่ highlight ได้สุด (e-commerce platform)</li>
+          <li>Certification ที่ relevant (Cisco Linux, Cybersecurity, Huawei Cloud)</li>
+          <li>ปิดด้วย why this role / company</li>
+          <li>เตรียม 60-90 วินาที ซ้อมจนลื่น</li>
+        </ul>
+      </div>
+    </div>
+    <div class="item" id="b2">
+      <div class="item-header" onclick="toggle('b2')">
+        <div class="check-box" onclick="check(event,'b2')">✓</div>
+        <div class="item-info">
+          <div class="item-title">Challenges & Problem-Solving</div>
+          <div class="item-tags"><span class="tag med">Medium</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>"เล่า project ที่ยากที่สุดที่เคยทำ" — ใช้ MLP from scratch หรือ e-commerce platform</li>
+          <li>"เจอ bug ที่หนักที่สุดคืออะไร แก้ยังไง?"</li>
+          <li>"ทำงานคนเดียวยังไงให้สำเร็จโดยไม่มีทีม?"</li>
+          <li>"เรียนรู้ technology ใหม่ยังไงเมื่อต้องใช้เร็ว?"</li>
+        </ul>
+        <div class="tip-box"><strong>💡 Tip:</strong> ทุกคำตอบใช้ STAR: อธิบาย context → หน้าที่ของเรา → action ที่ทำ → ผลลัพธ์ที่วัดได้</div>
+      </div>
+    </div>
+    <div class="item" id="b3">
+      <div class="item-header" onclick="toggle('b3')">
+        <div class="check-box" onclick="check(event,'b3')">✓</div>
+        <div class="item-info">
+          <div class="item-title">คำถามปิดท้าย: ถามกลับ interviewer</div>
+          <div class="item-tags"><span class="tag easy">Easy</span></div>
+        </div><span class="chevron">▼</span>
+      </div>
+      <div class="item-body">
+        <ul>
+          <li>"ทีมใช้ technology stack อะไรหลักๆ?"</li>
+          <li>"งาน 3-6 เดือนแรกคาดหวังอะไรจาก new hire?"</li>
+          <li>"มี mentorship หรือ learning budget ไหม?"</li>
+          <li>"culture ของทีมเป็นยังไง collaboration-wise?"</li>
+          <li>ห้ามถาม: เงินเดือน, วันลา ก่อนที่เขาจะเปิดหัวข้อก่อน</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+  function show(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-' + id).classList.add('active');
+    document.querySelectorAll('#nav button').forEach(b => b.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+  }
+
+  function toggle(id) {
+    const el = document.getElementById(id);
+    el.classList.toggle('open');
+  }
+
+  function check(e, id) {
+    e.stopPropagation();
+    const el = document.getElementById(id);
+    el.classList.toggle('done');
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const total = document.querySelectorAll('.item').length;
+    const done = document.querySelectorAll('.item.done').length;
+    const pct = total ? Math.round(done/total*100) : 0;
+    document.getElementById('progFill').style.width = pct + '%';
+    document.getElementById('progText').textContent = done + ' / ' + total + ' เสร็จ';
+  }
+
+  updateProgress();
+</script>
+</body>
+</html>
